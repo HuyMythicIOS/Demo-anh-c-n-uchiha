@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Anh Côn Uchiha</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: url('background.jpeg') no-repeat center center/cover;
+      font-family: Arial, sans-serif;
+      color: #fff;
+      overflow: hidden;
+      position: relative;
+    }
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 0;
+    }
+    .container {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      width: 420px;
+      padding: 25px;
+      border-radius: 15px;
+      background: rgba(0, 0, 0, 0.5);
+      box-shadow: 0 0 30px rgba(162, 0, 255, 0.8);
+    }
+    h1 {
+      font-size: 32px;
+      color: #d29bff;
+      text-shadow: 0 0 10px #a200ff, 0 0 20px #ff00ff, 0 0 40px #a200ff;
+      margin-bottom: 25px;
+    }
+    .card {
+      margin: 20px 0;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(162, 0, 255, 0.6);
+    }
+    .card label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+    input[type=range] {
+      width: 100%;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 5px;
+      background: #222;
+      outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #a200ff;
+      box-shadow: 0 0 10px #ff00ff;
+      cursor: pointer;
+    }
+    .value {
+      margin-top: 8px;
+      font-size: 15px;
+      color: #d29bff;
+      text-shadow: 0 0 6px #a200ff;
+    }
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.08);
+      margin: 10px 0;
+      padding: 12px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(162, 0, 255, 0.6);
+    }
+    .toggle-label {
+      font-size: 15px;
+      font-weight: bold;
+    }
+    .status {
+      font-weight: bold;
+      margin-left: 10px;
+      color: red;
+    }
+    .status.on {
+      color: lime;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 25px;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #444;
+      transition: .4s;
+      border-radius: 25px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 17px;
+      width: 17px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #ff00ff;
+    }
+    input:checked + .slider {
+      background-color: #a200ff;
+      box-shadow: 0 0 12px #ff00ff;
+    }
+    input:checked + .slider:before {
+      transform: translateX(24px);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <div class="container">
+    <h1>Anh Côn Uchiha</h1>
+
+    <div class="card">
+      <label>CHỈNH DPI</label>
+      <input type="range" id="dpiSlider" min="1" max="1000" value="500">
+      <div class="value" id="dpiValue">DPI: 500</div>
+    </div>
+
+    <div class="card">
+      <label>MÀN FPS</label>
+      <input type="range" id="fpsSlider" min="50" max="999" value="400">
+      <div class="value" id="fpsValue">FPS: 400</div>
+    </div>
+
+    <div class="toggle-row">
+      <span class="toggle-label">AIM HEAD 70%</span>
+      <label class="switch">
+        <input type="checkbox" class="toggle">
+        <span class="slider"></span>
+      </label>
+      <span class="status">TẮT</span>
+    </div>
+
+    <div class="toggle-row">
+      <span class="toggle-label">AIMLOCK</span>
+      <label class="switch">
+        <input type="checkbox" class="toggle">
+        <span class="slider"></span>
+      </label>
+      <span class="status">TẮT</span>
+    </div>
+
+    <div class="toggle-row">
+      <span class="toggle-label">ANH CÔN PRIME</span>
+      <label class="switch">
+        <input type="checkbox" class="toggle">
+        <span class="slider"></span>
+      </label>
+      <span class="status">TẮT</span>
+    </div>
+  </div>
+
+  <script>
+    // animateValue cho slider
+    function animateValue(el, start, end, duration, prefix="") {
+      let startTime = null;
+      function step(currentTime) {
+        if (!startTime) startTime = currentTime;
+        const progress = Math.min((currentTime - startTime) / duration, 1);
+        const value = Math.floor(progress * (end - start) + start);
+        el.textContent = prefix + value;
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+    const dpiSlider = document.getElementById("dpiSlider");
+    const dpiValue = document.getElementById("dpiValue");
+    let lastDpi = parseInt(dpiSlider.value);
+    dpiSlider.addEventListener("input", () => {
+      const newVal = parseInt(dpiSlider.value);
+      animateValue(dpiValue, lastDpi, newVal, 400, "DPI: ");
+      lastDpi = newVal;
+    });
+    const fpsSlider = document.getElementById("fpsSlider");
+    const fpsValue = document.getElementById("fpsValue");
+    let lastFps = parseInt(fpsSlider.value);
+    fpsSlider.addEventListener("input", () => {
+      const newVal = parseInt(fpsSlider.value);
+      animateValue(fpsValue, lastFps, newVal, 400, "FPS: ");
+      lastFps = newVal;
+    });
+    document.querySelectorAll(".toggle").forEach(toggle => {
+      toggle.addEventListener("change", function() {
+        const status = this.closest(".toggle-row").querySelector(".status");
+        if (this.checked) {
+          status.textContent = "BẬT";
+          status.classList.add("on");
+        } else {
+          status.textContent = "TẮT";
+          status.classList.remove("on");
+        }
+      });
+    });
+
+    // Hiệu ứng hạt sáng
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const particles = [];
+    for (let i = 0; i < 60; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        radius: Math.random() * 3 + 1,
+        dx: (Math.random() - 0.5) * 1.5,
+        dy: (Math.random() - 0.5) * 1.5,
+        color: "rgba(162,0,255,0.8)"
+      });
+    }
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        p.x += p.dx;
+        p.y += p.dy;
+        if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+    window.addEventListener("resize", () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
